@@ -1,4 +1,4 @@
-"""核对 NSO 的三个压缩段与源 ELF 后，生成仅含插件的 SD 卡目录和独立说明。"""
+"""核对 NSO 的三个压缩段与源 ELF 后，生成含插件和可选配置的 SD 卡目录和独立说明。"""
 
 import ctypes
 import hashlib
@@ -46,8 +46,8 @@ def verify(nso, elf):
 
 def main():
     sdk = Path(os.environ["DEVKITPRO"])
-    elf = Path("build/AutoZH.elf")
-    nso = Path("build/AutoZH.nso").read_bytes()
+    elf = Path("build/AutoLang.elf")
+    nso = Path("build/AutoLang.nso").read_bytes()
     verify(nso, elf.read_bytes())
     nm = sdk / "devkitA64/bin/aarch64-none-elf-nm"
     check(not subprocess.check_output([nm, "-u", elf]).strip(), "存在未解析符号")
@@ -56,14 +56,16 @@ def main():
     check(setters == ["setsysSetLanguageCode"], "存在非预期系统设置写入函数")
     docs = [sdk / "portlibs/switch2/share/licenses/kaihen/kaihen-ISC.txt",
             sdk / "libounce/licenses/libounce-ISC.txt", sdk / "libounce/licenses/libnx-ISC.txt"]
-    files = {"SD/kaihen/plugins/AutoZH.nso": nso, "README.md": Path("README.md").read_bytes(),
+    files = {"SD/kaihen/plugins/AutoLang.nso": nso,
+             "SD/kaihen/AutoLang.ini": Path("AutoLang.ini").read_bytes(),
+             "README.md": Path("README.md").read_bytes(),
              "LICENSE": Path("LICENSE").read_bytes(),
              "LICENSES.txt": b"\n\n".join(p.read_bytes() for p in docs)}
-    out = Path("dist/AutoZH-0.1.0.zip")
+    out = Path("dist/AutoLang-0.2.0.zip")
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as archive:
         for name, data in files.items():
-            info = zipfile.ZipInfo(name, (2026, 12, 25, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (2026, 12, 26, 0, 0, 0))
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(out) as archive:
@@ -73,7 +75,7 @@ def main():
     checksum = out.with_suffix(".zip.sha256")
     checksum.write_bytes(f"{digest}  {out.name}\n".encode("utf-8"))
     print("NSO/ELF, SHA-256, ZIP OK")
-    print(hashlib.sha256(nso).hexdigest(), " AutoZH.nso")
+    print(hashlib.sha256(nso).hexdigest(), " AutoLang.nso")
     print(digest, out)
 
 

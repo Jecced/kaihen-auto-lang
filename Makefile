@@ -1,4 +1,4 @@
-TARGET := AutoZH
+TARGET := AutoLang
 PREFIX := $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-
 SDK := $(DEVKITPRO)/portlibs/switch2
 NX := $(DEVKITPRO)/libounce
