@@ -23,32 +23,32 @@ AutoZH 0.1.0 曾在一台 **23.0.1** 日版限定机上验证简体中文。Auto
 
 ### 安装
 
-需要已经能正常加载 NSO 插件的 kaiHEN。
-
-1. 解压 `AutoLang-0.2.0.zip`。自行编译时使用 `build/AutoLang.nso` 和仓库根目录的 `AutoLang.ini`。
-2. 完全关机再取卡。将 `AutoLang.nso` 复制到 SD 卡的 `/kaihen/plugins/`。需要自选语言时，将 `AutoLang.ini` 放在 `/kaihen/plugins/`，不要覆盖已有配置。
-3. 照常启动 kaiHEN。等加载完成后再等几秒，关闭用于启动的游戏，重新打开支持目标语言的游戏。
-
-只用默认简体中文时只需复制 `AutoLang.nso`。插件不会自动创建 `AutoLang.ini`。首次运行且写入成功后，同目录会出现 `AutoLang.log`。
+需要能正常加载 NSO 插件的 kaiHEN。解压 `AutoLang-0.2.0.zip` 后，`SD/kaihen/plugins/` 内已包含插件和默认配置。
 
 ```text
-SD 卡根目录
+SD/
 └── kaihen/
     └── plugins/
         ├── AutoLang.nso
-        ├── AutoLang.ini
-        └── AutoLang.log
+        └── AutoLang.ini
 ```
+
+首次安装时，将这两个文件复制到 SD 卡的 `/kaihen/plugins/`。取卡前请完全关机。若已安装 AutoLang，升级时只需替换 `AutoLang.nso`，保留自己的 `AutoLang.ini`。
+
+照常启动 kaiHEN，等加载完成后再等几秒。关闭用于启动的游戏，重新打开支持目标语言的游戏。插件会在同目录记录 `AutoLang.log`，压缩包不含日志。
 
 ### 选择语言
 
-编辑 `/kaihen/plugins/AutoLang.ini`，只保留一行设置，例如美式英语。配置在下次启动插件时读取。当前已是其他非日语语言时，修改配置不会强制覆盖。
+发布包自带的 `/kaihen/plugins/AutoLang.ini` 默认使用简体中文，直接使用即可。
 
 ```ini
-language=en-US
+# zh-Hans | zh-Hant | en-US | ko | en-GB | fr | de | es | it | ru
+language=zh-Hans
 ```
 
-可选值见[语言表](#languages)。文件使用 UTF-8，最大 1024 字节。允许空行、整行 `#` 或 `;` 注释和等号两侧的空格。键名和代码区分大小写。文件不存在时使用 `zh-Hans`。空文件、重复键、不支持的代码或读取失败都会跳过切换。当前加载方式仍需要 SD 卡。插件无法访问卡时，既不改语言，也无法更新日志。
+如需美式英语，将设置行改为 `language=en-US`。以 `#` 开头的行是注释。插件在下次启动时读取配置。如果文件不存在，仍默认使用简体中文，插件不会自动创建 INI。当前语言不是日语时，插件保留原设置。
+
+可选值见[语言表](#languages)。文件使用 UTF-8，最大 1024 字节。允许空行、整行 `#` 或 `;` 注释和等号两侧的空格。键名和代码区分大小写。空文件、重复键、不支持的代码或读取失败都会跳过切换。当前加载方式仍需要 SD 卡。插件无法访问卡时，既不改语言，也无法更新日志。
 
 ### 停用
 
@@ -127,32 +127,32 @@ AutoZH 0.1.0 was tested with Simplified Chinese on one Japanese-language-only co
 
 ### Installation
 
-You need a working kaiHEN setup that can load NSO plugins.
-
-1. Extract `AutoLang-0.2.0.zip`. For a local build, use `build/AutoLang.nso` and the sample `AutoLang.ini` in the repository root.
-2. Fully power off the console before removing the SD card. Copy `AutoLang.nso` into `/kaihen/plugins/`. To choose a language, place `AutoLang.ini` in `/kaihen/plugins/`. Keep any existing custom configuration.
-3. Start kaiHEN as usual. Wait a few seconds after loading finishes, close the game you used to start it, and launch a game that supports your chosen language.
-
-For Simplified Chinese, only `AutoLang.nso` is required. The plugin never creates `AutoLang.ini`. It creates `AutoLang.log` in the same folder on its first successful log write.
+You need a working kaiHEN setup that loads NSO plugins. Extract `AutoLang-0.2.0.zip`. The plugin and its default configuration are both in `SD/kaihen/plugins/`.
 
 ```text
-SD card root
+SD/
 └── kaihen/
     └── plugins/
         ├── AutoLang.nso
-        ├── AutoLang.ini
-        └── AutoLang.log
+        └── AutoLang.ini
 ```
+
+For a first install, copy both files to `/kaihen/plugins/` on the SD card. Fully power off the console before removing the card. When upgrading AutoLang, replace only `AutoLang.nso` and keep your existing `AutoLang.ini`.
+
+Start kaiHEN as usual. Wait a few seconds after loading finishes, close the game you used to start it, and launch a game that supports your chosen language. AutoLang writes `AutoLang.log` to the same folder at runtime. The archive contains no log file.
 
 ### Choosing a language
 
-Edit `/kaihen/plugins/AutoLang.ini` and keep one setting, for example US English. AutoLang reads it on its next launch. An existing non-Japanese setting takes precedence.
+The included `/kaihen/plugins/AutoLang.ini` defaults to Simplified Chinese. No edits are needed to use it.
 
 ```ini
-language=en-US
+# zh-Hans | zh-Hant | en-US | ko | en-GB | fr | de | es | it | ru
+language=zh-Hans
 ```
 
-See the [language table](#languages). Use UTF-8 and at most 1024 bytes. Blank lines, whole-line comments starting with `#` or `;`, and spaces around `=` are allowed. Keys and codes are case-sensitive. A missing file defaults to `zh-Hans`. Empty files, duplicate keys, unsupported codes or read errors skip the change. The current loader still requires an SD card. If the card is inaccessible, the plugin skips the change and cannot update the log.
+For US English, change the setting to `language=en-US`. The line starting with `#` is a comment. AutoLang reads the file on its next launch. If the file is missing, AutoLang uses Simplified Chinese without creating an INI file. It leaves any existing non-Japanese language unchanged.
+
+See the [language table](#languages). Use UTF-8 and at most 1024 bytes. Blank lines, whole-line comments starting with `#` or `;`, and spaces around `=` are allowed. Keys and codes are case-sensitive. Empty files, duplicate keys, unsupported codes or read errors skip the change. The current loader still requires an SD card. If the card is inaccessible, the plugin skips the change and cannot update the log.
 
 ### Disabling AutoLang
 
@@ -231,32 +231,32 @@ AutoZH から移行する場合は、同時に起動しないように旧版の 
 
 ### インストール
 
-NSO プラグインを正常に読み込める kaiHEN 環境が必要です。
-
-1. `AutoLang-0.2.0.zip` を展開します。自分でビルドした場合は `build/AutoLang.nso` とリポジトリ直下の `AutoLang.ini` を使います。
-2. 本体の電源を完全に切ってから SD カードを取り出し、`AutoLang.nso` を `/kaihen/plugins/` にコピーします。言語を指定する場合は `AutoLang.ini` を `/kaihen/plugins/` に置きます。既存の設定は上書きしないでください。
-3. いつもどおり kaiHEN を起動します。読み込みが完了して数秒待ち、起動に使ったゲームを終了して、指定言語に対応したゲームを起動し直します。
-
-初期設定の簡体字中国語を使う場合は `AutoLang.nso` だけで動作します。`AutoLang.ini` は自動生成されません。初めてログの書き込みに成功すると、同じフォルダーに `AutoLang.log` が作成されます。
+NSO プラグインを正常に読み込める kaiHEN 環境が必要です。`AutoLang-0.2.0.zip` を展開すると、`SD/kaihen/plugins/` にプラグインと初期設定ファイルが入っています。
 
 ```text
-SD カードのルート
+SD/
 └── kaihen/
     └── plugins/
         ├── AutoLang.nso
-        ├── AutoLang.ini
-        └── AutoLang.log
+        └── AutoLang.ini
 ```
+
+初めて使う場合は、両方のファイルを SD カードの `/kaihen/plugins/` にコピーします。カードを取り出す前に本体の電源を完全に切ってください。AutoLang の更新時は `AutoLang.nso` だけを置き換え、設定済みの `AutoLang.ini` は残してください。
+
+いつもどおり kaiHEN を起動します。読み込みが完了して数秒待ち、起動に使ったゲームを終了して、指定言語に対応したゲームを起動し直します。`AutoLang.log` は実行時に同じフォルダーに生成されます。配布ファイルには含まれません。
 
 ### 言語の選択
 
-`/kaihen/plugins/AutoLang.ini` に設定を 1 行だけ記入します。次の例は米国英語です。次回の起動時に設定を読み込みます。すでに日本語以外の言語が設定されている場合は変更しません。
+同梱の `/kaihen/plugins/AutoLang.ini` は初期設定が簡体字中国語です。そのまま使う場合は編集不要です。
 
 ```ini
-language=en-US
+# zh-Hans | zh-Hant | en-US | ko | en-GB | fr | de | es | it | ru
+language=zh-Hans
 ```
 
-[言語一覧](#languages)から選択してください。UTF-8 で最大 1024 バイトです。空行、`#` または `;` で始まるコメント行、等号の前後の空白を使用できます。大文字と小文字は区別します。ファイルがない場合は `zh-Hans` を使います。空ファイル、キーの重複、未対応のコード、読み取りエラーの場合は変更を見送ります。現在の起動方法には SD カードが必要です。カードにアクセスできない場合、言語設定は変更されず、ログも更新されません。
+米国英語にする場合は設定行を `language=en-US` に変更します。`#` で始まる行はコメントです。次回の起動時に設定が読み込まれます。ファイルがない場合は簡体字中国語を使用し、INI ファイルは自動生成しません。本体がすでに日本語以外の言語に設定されている場合は変更しません。
+
+[言語一覧](#languages)から選択してください。UTF-8 で最大 1024 バイトです。空行、`#` または `;` で始まるコメント行、等号の前後の空白を使用できます。大文字と小文字は区別します。空ファイル、キーの重複、未対応のコード、読み取りエラーの場合は変更を見送ります。現在の起動方法には SD カードが必要です。カードにアクセスできない場合、言語設定は変更されず、ログも更新されません。
 
 ### 無効にする方法
 
