@@ -26,22 +26,23 @@ AutoZH 0.1.0 曾在一台 **23.0.1** 日版限定机上验证简体中文。Auto
 需要已经能正常加载 NSO 插件的 kaiHEN。
 
 1. 解压 `AutoLang-0.2.0.zip`。自行编译时使用 `build/AutoLang.nso` 和仓库根目录的 `AutoLang.ini`。
-2. 完全关机再取卡。将 `AutoLang.nso` 复制到 SD 卡的 `/kaihen/plugins/`。需要自选语言时，将 `AutoLang.ini` 放在 `/kaihen/`，不要覆盖已有配置。
+2. 完全关机再取卡。将 `AutoLang.nso` 复制到 SD 卡的 `/kaihen/plugins/`。需要自选语言时，将 `AutoLang.ini` 放在 `/kaihen/plugins/`，不要覆盖已有配置。
 3. 照常启动 kaiHEN。等加载完成后再等几秒，关闭用于启动的游戏，重新打开支持目标语言的游戏。
 
-安装后的目录结构如下。
+只用默认简体中文时只需复制 `AutoLang.nso`。插件不会自动创建 `AutoLang.ini`。首次运行且写入成功后，同目录会出现 `AutoLang.log`。
 
 ```text
 SD 卡根目录
 └── kaihen/
-    ├── AutoLang.ini
     └── plugins/
-        └── AutoLang.nso
+        ├── AutoLang.nso
+        ├── AutoLang.ini
+        └── AutoLang.log
 ```
 
 ### 选择语言
 
-编辑 `/kaihen/AutoLang.ini`，只保留一行设置，例如美式英语。配置在下次启动插件时读取。当前已是其他非日语语言时，修改配置不会强制覆盖。
+编辑 `/kaihen/plugins/AutoLang.ini`，只保留一行设置，例如美式英语。配置在下次启动插件时读取。当前已是其他非日语语言时，修改配置不会强制覆盖。
 
 ```ini
 language=en-US
@@ -55,7 +56,7 @@ language=en-US
 
 ### 如何判断切换是否成功
 
-查看 SD 卡上的 `/kaihen/AutoLang.log`。下面是一次成功切换的示例。
+查看 SD 卡上的 `/kaihen/plugins/AutoLang.log`。下面是一次成功切换的示例。
 
 ```text
 AutoLang 0.2.0
@@ -129,22 +130,23 @@ AutoZH 0.1.0 was tested with Simplified Chinese on one Japanese-language-only co
 You need a working kaiHEN setup that can load NSO plugins.
 
 1. Extract `AutoLang-0.2.0.zip`. For a local build, use `build/AutoLang.nso` and the sample `AutoLang.ini` in the repository root.
-2. Fully power off the console before removing the SD card. Copy `AutoLang.nso` into `/kaihen/plugins/`. To choose a language, place `AutoLang.ini` in `/kaihen/`. Keep any existing custom configuration.
+2. Fully power off the console before removing the SD card. Copy `AutoLang.nso` into `/kaihen/plugins/`. To choose a language, place `AutoLang.ini` in `/kaihen/plugins/`. Keep any existing custom configuration.
 3. Start kaiHEN as usual. Wait a few seconds after loading finishes, close the game you used to start it, and launch a game that supports your chosen language.
 
-Your SD card should now look like this.
+For Simplified Chinese, only `AutoLang.nso` is required. The plugin never creates `AutoLang.ini`. It creates `AutoLang.log` in the same folder on its first successful log write.
 
 ```text
 SD card root
 └── kaihen/
-    ├── AutoLang.ini
     └── plugins/
-        └── AutoLang.nso
+        ├── AutoLang.nso
+        ├── AutoLang.ini
+        └── AutoLang.log
 ```
 
 ### Choosing a language
 
-Edit `/kaihen/AutoLang.ini` and keep one setting, for example US English. AutoLang reads it on its next launch. An existing non-Japanese setting takes precedence.
+Edit `/kaihen/plugins/AutoLang.ini` and keep one setting, for example US English. AutoLang reads it on its next launch. An existing non-Japanese setting takes precedence.
 
 ```ini
 language=en-US
@@ -158,7 +160,7 @@ Fully power off the console, then delete `AutoLang.nso`.
 
 ### Checking the result
 
-Open `/kaihen/AutoLang.log` on the SD card. A successful switch looks like this.
+Open `/kaihen/plugins/AutoLang.log` on the SD card. A successful switch looks like this.
 
 ```text
 AutoLang 0.2.0
@@ -232,22 +234,23 @@ AutoZH から移行する場合は、同時に起動しないように旧版の 
 NSO プラグインを正常に読み込める kaiHEN 環境が必要です。
 
 1. `AutoLang-0.2.0.zip` を展開します。自分でビルドした場合は `build/AutoLang.nso` とリポジトリ直下の `AutoLang.ini` を使います。
-2. 本体の電源を完全に切ってから SD カードを取り出し、`AutoLang.nso` を `/kaihen/plugins/` にコピーします。言語を指定する場合は `AutoLang.ini` を `/kaihen/` に置きます。既存の設定は上書きしないでください。
+2. 本体の電源を完全に切ってから SD カードを取り出し、`AutoLang.nso` を `/kaihen/plugins/` にコピーします。言語を指定する場合は `AutoLang.ini` を `/kaihen/plugins/` に置きます。既存の設定は上書きしないでください。
 3. いつもどおり kaiHEN を起動します。読み込みが完了して数秒待ち、起動に使ったゲームを終了して、指定言語に対応したゲームを起動し直します。
 
-インストール後のフォルダー構成は以下のとおりです。
+初期設定の簡体字中国語を使う場合は `AutoLang.nso` だけで動作します。`AutoLang.ini` は自動生成されません。初めてログの書き込みに成功すると、同じフォルダーに `AutoLang.log` が作成されます。
 
 ```text
 SD カードのルート
 └── kaihen/
-    ├── AutoLang.ini
     └── plugins/
-        └── AutoLang.nso
+        ├── AutoLang.nso
+        ├── AutoLang.ini
+        └── AutoLang.log
 ```
 
 ### 言語の選択
 
-`/kaihen/AutoLang.ini` に設定を 1 行だけ記入します。次の例は米国英語です。次回の起動時に設定を読み込みます。すでに日本語以外の言語が設定されている場合は変更しません。
+`/kaihen/plugins/AutoLang.ini` に設定を 1 行だけ記入します。次の例は米国英語です。次回の起動時に設定を読み込みます。すでに日本語以外の言語が設定されている場合は変更しません。
 
 ```ini
 language=en-US
@@ -261,7 +264,7 @@ language=en-US
 
 ### 切り替え結果の確認
 
-SD カードの `/kaihen/AutoLang.log` を開きます。切り替えに成功すると、次のように記録されます。
+SD カードの `/kaihen/plugins/AutoLang.log` を開きます。切り替えに成功すると、次のように記録されます。
 
 ```text
 AutoLang 0.2.0

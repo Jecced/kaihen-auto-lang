@@ -57,7 +57,7 @@ def main():
     docs = [sdk / "portlibs/switch2/share/licenses/kaihen/kaihen-ISC.txt",
             sdk / "libounce/licenses/libounce-ISC.txt", sdk / "libounce/licenses/libnx-ISC.txt"]
     files = {"SD/kaihen/plugins/AutoLang.nso": nso,
-             "SD/kaihen/AutoLang.ini": Path("AutoLang.ini").read_bytes(),
+             "SD/kaihen/plugins/AutoLang.ini": Path("AutoLang.ini").read_bytes(),
              "README.md": Path("README.md").read_bytes(),
              "LICENSE": Path("LICENSE").read_bytes(),
              "LICENSES.txt": b"\n\n".join(p.read_bytes() for p in docs)}

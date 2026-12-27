@@ -11,8 +11,8 @@ size_t __nx_heap_size = 0x200000;
 void __appInit(void) {}
 void __appExit(void) {}
 
-static const char log_path[] = "/kaihen/AutoLang.log";
-static const char config_path[] = "/kaihen/AutoLang.ini";
+static const char log_path[] = "/kaihen/plugins/AutoLang.log";
+static const char config_path[] = "/kaihen/plugins/AutoLang.ini";
 static const char languages[][8] = {
     "zh-Hans", "zh-Hant", "en-US", "ko", "en-GB", "fr", "de", "es", "it", "ru"
 };

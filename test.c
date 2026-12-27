@@ -21,6 +21,7 @@ static struct {
     u64 language;
     int reads, writes, opened, ready;
     bool created;
+    unsigned create_calls;
     const char *ini, *target;
     size_t size;
     char log[256];
@@ -57,11 +58,11 @@ static Result fsFsOpenFile(FsFileSystem *s, const char *path, int mode, FsFile *
     assert(s && f);
     f->mode = mode;
     if (mode == FsOpenMode_Read) {
-        assert(!strcmp(path, "/kaihen/AutoLang.ini"));
+        assert(!strcmp(path, "/kaihen/plugins/AutoLang.ini"));
         if (sim.fault == INI_OPEN) return 8;
         if (!sim.ini) return 0x202;
     } else {
-        assert(mode == FsOpenMode_Write && !strcmp(path, "/kaihen/AutoLang.log"));
+        assert(mode == FsOpenMode_Write && !strcmp(path, "/kaihen/plugins/AutoLang.log"));
         if (!sim.created) return 0x202;
     }
     ++sim.opened;
@@ -82,7 +83,8 @@ static Result fsFileRead(FsFile *f, s64 off, void *buf, u64 n, u32 flags, u64 *g
     return 0;
 }
 static Result fsFsCreateFile(FsFileSystem *s, const char *path, int size, int flags) {
-    assert(s && !strcmp(path, "/kaihen/AutoLang.log") && !size && !flags);
+    assert(s && !strcmp(path, "/kaihen/plugins/AutoLang.log") && !size && !flags);
+    ++sim.create_calls;
     if (sim.fault == NO_LOG) return 11;
     sim.created = true;
     return 0;
@@ -230,6 +232,14 @@ int main(void) {
     assert(feof(sample) && !ferror(sample));
     fclose(sample);
     config_case(OK, large, n, "zh-Hans", "ja", "APPLIED");
+    ++count;
+    // 只有旧日志、没有 INI 时，沿用简中且不新建任何文件。
+    memset(&sim, 0, sizeof(sim));
+    sim.target = "zh-Hans";
+    sim.created = true;
+    sim.language = 0x616a;
+    assert(plugin_main() == 0 && !sim.opened && sim.create_calls == 0);
+    assert(sim.writes == 1 && strstr(sim.log, "config=default\ntarget=zh-Hans\n"));
     ++count;
     printf("%zu cases passed\n", count);
     return 0;
