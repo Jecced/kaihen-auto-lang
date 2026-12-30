@@ -58,11 +58,11 @@ static Result fsFsOpenFile(FsFileSystem *s, const char *path, int mode, FsFile *
     assert(s && f);
     f->mode = mode;
     if (mode == FsOpenMode_Read) {
-        assert(!strcmp(path, "/kaihen/plugins/AutoLang.ini"));
+        assert(!strcmp(path, "/kaihen/plugins/AutoLang/AutoLang.ini"));
         if (sim.fault == INI_OPEN) return 8;
         if (!sim.ini) return 0x202;
     } else {
-        assert(mode == FsOpenMode_Write && !strcmp(path, "/kaihen/plugins/AutoLang.log"));
+        assert(mode == FsOpenMode_Write && !strcmp(path, "/kaihen/plugins/AutoLang/AutoLang.log"));
         if (!sim.created) return 0x202;
     }
     ++sim.opened;
@@ -83,7 +83,7 @@ static Result fsFileRead(FsFile *f, s64 off, void *buf, u64 n, u32 flags, u64 *g
     return 0;
 }
 static Result fsFsCreateFile(FsFileSystem *s, const char *path, int size, int flags) {
-    assert(s && !strcmp(path, "/kaihen/plugins/AutoLang.log") && !size && !flags);
+    assert(s && !strcmp(path, "/kaihen/plugins/AutoLang/AutoLang.log") && !size && !flags);
     ++sim.create_calls;
     if (sim.fault == NO_LOG) return 11;
     sim.created = true;
@@ -163,6 +163,25 @@ static void config_case(enum Fault fault, const char *ini, size_t size,
     }
 }
 
+// 模拟重新加载。每次启动有独立的资源计数，保留主机语言与卡上已有日志。
+static void reload_case(const char *ini, const char *target, const char *expected,
+                        int reads, int writes) {
+    assert(sim.opened == 0 && sim.created);
+    sim.ready = sim.reads = sim.writes = 0;
+    sim.fault = OK;
+    sim.ini = ini;
+    sim.size = ini ? strlen(ini) : 0;
+    sim.target = target;
+    unsigned creates = sim.create_calls;
+    assert(plugin_main() == 0 && sim.ready == 1 && sim.opened == 0);
+    assert(sim.reads == reads && sim.writes == writes && sim.create_calls == creates);
+    assert(strstr(sim.log, expected));
+    assert(strstr(sim.log, "AutoLang 0.2.1\n"));
+    char line[40];
+    snprintf(line, sizeof(line), "target=%s\n", target ? target : "");
+    assert(strstr(sim.log, line));
+}
+
 int main(void) {
     const struct { enum Fault fault; const char *start, *expected; int writes, exit; } cases[] = {
         {OK, "ja", "APPLIED", 1, 0}, {OK, "zh-Hans", "ALREADY", 0, 0},
@@ -189,7 +208,7 @@ int main(void) {
         } else assert(!sim.log[0]);
         if (i == 0) {
             assert(strstr(sim.log, "before=ja\nafter=zh-Hans\nwrites=1\n"));
-            assert(strstr(sim.log, "AutoLang 0.2.0\n"));
+            assert(strstr(sim.log, "AutoLang 0.2.1\n"));
             assert(strstr(sim.log, "config=default\ntarget=zh-Hans\n"));
             fputs(sim.log, stdout);
         }
@@ -241,6 +260,17 @@ int main(void) {
     assert(plugin_main() == 0 && !sim.opened && sim.create_calls == 0);
     assert(sim.writes == 1 && strstr(sim.log, "config=default\ntarget=zh-Hans\n"));
     ++count;
+    // 上一轮已经从日语改为简中。修改配置也不能覆盖非日语设置。
+    reload_case("language=zh-Hans", "zh-Hans", "status=ALREADY\n", 1, 0);
+    reload_case("language=en-US", "en-US", "status=OTHER_LANGUAGE\n", 1, 0);
+    assert(strstr(sim.log, "before=zh-Hans\nafter=zh-Hans\nwrites=0\n"));
+    reload_case("language=", NULL, "status=CONFIG_INVALID\n", 0, 0);
+    sim.language = code(japanese);
+    reload_case("language=en-US", "en-US", "status=APPLIED\n", 3, 1);
+    assert(strstr(sim.log, "before=ja\nafter=en-US\nwrites=1\n"));
+    reload_case(NULL, "zh-Hans", "status=OTHER_LANGUAGE\n", 1, 0);
+    assert(strstr(sim.log, "config=default\n") && strstr(sim.log, "after=en-US\nwrites=0\n"));
+    count += 5;
     printf("%zu cases passed\n", count);
     return 0;
 }

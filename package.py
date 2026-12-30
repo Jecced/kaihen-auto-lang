@@ -2,6 +2,7 @@
 
 import ctypes
 import hashlib
+import json
 import os
 from pathlib import Path
 import struct
@@ -48,7 +49,19 @@ def main():
     sdk = Path(os.environ["DEVKITPRO"])
     elf = Path("build/AutoLang.elf")
     nso = Path("build/AutoLang.nso").read_bytes()
-    verify(nso, elf.read_bytes())
+    image = elf.read_bytes()
+    verify(nso, image)
+    version = "0.2.1"
+    plugin_dir = "/kaihen/plugins/AutoLang"
+    check(f"AutoLang {version}\n".encode() in image, "插件与发行包版本不一致")
+    for suffix in ("ini", "log"):
+        check(f"{plugin_dir}/AutoLang.{suffix}\0".encode() in image, "插件路径不匹配")
+    toolbox = Path("toolbox.json").read_bytes()
+    check(len(toolbox) <= 1024, "toolbox.json 超过 1 KiB")
+    options = json.loads(toolbox.decode("utf-8"))
+    check(options == {"requires_reboot": False, "load_priority": 50}
+          and options["requires_reboot"] is False and type(options["load_priority"]) is int,
+          "toolbox.json 参数不正确")
     nm = sdk / "devkitA64/bin/aarch64-none-elf-nm"
     check(not subprocess.check_output([nm, "-u", elf]).strip(), "存在未解析符号")
     symbols = subprocess.check_output([nm, elf], encoding="utf-8").splitlines()
@@ -56,16 +69,17 @@ def main():
     check(setters == ["setsysSetLanguageCode"], "存在非预期系统设置写入函数")
     docs = [sdk / "portlibs/switch2/share/licenses/kaihen/kaihen-ISC.txt",
             sdk / "libounce/licenses/libounce-ISC.txt", sdk / "libounce/licenses/libnx-ISC.txt"]
-    files = {"SD/kaihen/plugins/AutoLang.nso": nso,
-             "SD/kaihen/plugins/AutoLang.ini": Path("AutoLang.ini").read_bytes(),
+    files = {f"SD{plugin_dir}/AutoLang.nso": nso,
+             f"SD{plugin_dir}/toolbox.json": toolbox,
+             f"SD{plugin_dir}/AutoLang.ini": Path("AutoLang.ini").read_bytes(),
              "README.md": Path("README.md").read_bytes(),
              "LICENSE": Path("LICENSE").read_bytes(),
              "LICENSES.txt": b"\n\n".join(p.read_bytes() for p in docs)}
-    out = Path("dist/AutoLang-0.2.0.zip")
+    out = Path(f"dist/AutoLang-{version}.zip")
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as archive:
         for name, data in files.items():
-            info = zipfile.ZipInfo(name, (2026, 12, 26, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (2026, 12, 30, 0, 0, 0))
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(out) as archive:

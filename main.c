@@ -11,8 +11,9 @@ size_t __nx_heap_size = 0x200000;
 void __appInit(void) {}
 void __appExit(void) {}
 
-static const char log_path[] = "/kaihen/plugins/AutoLang.log";
-static const char config_path[] = "/kaihen/plugins/AutoLang.ini";
+#define AUTOLANG_DIR "/kaihen/plugins/AutoLang/"
+static const char log_path[] = AUTOLANG_DIR "AutoLang.log";
+static const char config_path[] = AUTOLANG_DIR "AutoLang.ini";
 static const char languages[][8] = {
     "zh-Hans", "zh-Hant", "en-US", "ko", "en-GB", "fr", "de", "es", "it", "ru"
 };
@@ -105,7 +106,7 @@ static void save_report(FsFileSystem *sd, const Report *r) {
     if (!sd) return;
     char line[256];
     int len = snprintf(line, sizeof(line),
-        "AutoLang 0.2.0\nstatus=%s\nrc=0x%08x\nconfig=%s\ntarget=%s\nbefore=%.8s\nafter=%.8s\nwrites=%u\n",
+        "AutoLang 0.2.1\nstatus=%s\nrc=0x%08x\nconfig=%s\ntarget=%s\nbefore=%.8s\nafter=%.8s\nwrites=%u\n",
         r->status, (unsigned)r->rc, r->config, r->target ? r->target : "",
         (const char *)&r->before,
         (const char *)&r->after, r->writes);
